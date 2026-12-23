@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBot — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar sinistra con categorie preimpostate -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-dot"></div>
+                <span>LocalBot</span>
+            </div>
+
+            <div class="nav-group">
+                <p class="nav-label">GENERALE</p>
+                <button class="nav-item active" data-view="dashboard">📊 Panoramica</button>
+            </div>
+
+            <div class="nav-group">
+                <p class="nav-label">CATEGORIE</p>
+                <button class="nav-item" data-view="cat-server">👋 Gestione Server</button>
+                <button class="nav-item" data-view="cat-moderation">🛡️ Moderazione</button>
+                <button class="nav-item" data-view="cat-logs">📜 Log & Eventi</button>
+                <button class="nav-item" data-view="cat-utility">⚡ Utility</button>
+            </div>
+
+            <div class="sidebar-footer">
+                <span id="sidebar-status" class="badge offline">Offline</span>
+                <span id="sidebar-tag" class="bot-tag">-</span>
+            </div>
+        </aside>
+
+        <!-- Area principale -->
+        <main class="main-content">
+            <!-- Selettore lingua globale con bandiere reali (funziona anche su Windows) -->
+            <div class="top-bar">
+                <div class="lang-dropdown" id="langDropdown">
+                    <button type="button" class="lang-current" id="langCurrent" aria-haspopup="listbox" aria-expanded="false">
+                        <img id="langCurrentFlag" src="https://flagcdn.com/w20/it.png" alt="IT" width="20" height="15">
+                        <span id="langCurrentLabel">Italiano</span>
+                        <span class="lang-arrow">▾</span>
+                    </button>
+                    <ul class="lang-menu" id="langMenu" role="listbox">
+                        <li data-value="it" data-flag="it" data-label="Italiano">
+                            <img src="https://flagcdn.com/w20/it.png" alt="IT" width="20" height="15"> Italiano
+                        </li>
+                        <li data-value="en" data-flag="gb" data-label="English">
+                            <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" height="15"> English
+                        </li>
+                        <li data-value="zh" data-flag="cn" data-label="中文">
+                            <img src="https://flagcdn.com/w20/cn.png" alt="ZH" width="20" height="15"> 中文
+                        </li>
+                        <li data-value="ru" data-flag="ru" data-label="Русский">
+                            <img src="https://flagcdn.com/w20/ru.png" alt="RU" width="20" height="15"> Русский
+                        </li>
+                        <li data-value="fr" data-flag="fr" data-label="Français">
+                            <img src="https://flagcdn.com/w20/fr.png" alt="FR" width="20" height="15"> Français
+                        </li>
+                        <li data-value="es" data-flag="es" data-label="Español">
+                            <img src="https://flagcdn.com/w20/es.png" alt="ES" width="20" height="15"> Español
+                        </li>
+                        <li data-value="de" data-flag="de" data-label="Deutsch">
+                            <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" height="15"> Deutsch
+                        </li>
+                    </ul>
+                </div>
+                <!-- Select nascosto per mantenere 100% la compatibilità con app.js -->
+                <select id="languageSelect" hidden>
+                    <option value="it">Italiano</option>
+                    <option value="en">English</option>
+                    <option value="zh">中文</option>
+                    <option value="ru">Русский</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="de">Deutsch</option>
+                </select>
+            </div>
+
+            <!-- VIEW: Panoramica -->
+            <section id="view-dashboard" class="view active">
+                <header class="page-header">
+                    <h1>Panoramica</h1>
+                    <p>Stato in tempo reale del tuo bot locale.</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Stato</span>
+                        <strong id="status" class="stat-value offline">Caricamento...</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Server</span>
+                        <strong id="guilds" class="stat-value">0</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Ping</span>
+                        <strong class="stat-value"><span id="ping">-</span> ms</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Bot Tag</span>
+                        <strong id="tag" class="stat-value small">-</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIA: Gestione Server -->
+            <section id="view-cat-server" class="view">
+                <header class="page-header">
+                    <h1>Gestione Server</h1>
+                    <p>Configura accoglienza, messaggi di uscita e impostazioni dei membri.</p>
+                </header>
+
+                <div class="modules-grid">
+                    <div class="module-card">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Benvenuto (Join)</h3>
+                                <p>Invia un messaggio e una welcome card opzionale quando un utente entra.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cardWelcomeToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="module-card-bottom">
+                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="welcome">Impostazioni</button>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Addio (Leave)</h3>
+                                <p>Avvisa il server quando un membro decide di uscire.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cardGoodbyeToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="module-card-bottom">
+                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="goodbye">Impostazioni</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIA: Moderazione -->
+            <section id="view-cat-moderation" class="view">
+                <header class="page-header">
+                    <h1>Moderazione</h1>
+                    <p>Strumenti automatici per mantenere pulito e sicuro il server.</p>
+                </header>
+
+                <div class="modules-grid">
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>AutoMod</h3>
+                                <p>Blocco automatico di spam, link sospetti, parole vietate e flood nei canali.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Anti-Raid</h3>
+                                <p>Rileva ingressi di massa sospetti e mette il server in modalità protetta.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Sistema Warn</h3>
+                                <p>Gestisci avvisi agli utenti con soglie automatiche per timeout, kick o ban.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Comandi Staff</h3>
+                                <p>Slash command pronti all'uso per ban, kick, timeout e gestione rapida.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Slowmode & Purge</h3>
+                                <p>Rallenta le chat affollate e cancella blocchi di messaggi in un clic.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Quarantena</h3>
+                                <p>Isola automaticamente gli account appena creati o sospetti per verifica.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIA: Log & Eventi -->
+            <section id="view-cat-logs" class="view">
+                <header class="page-header">
+                    <h1>Log & Eventi</h1>
+                    <p>Tieni traccia di tutto ciò che succede nei canali del server.</p>
+                </header>
+
+                <div class="modules-grid">
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Log Messaggi</h3>
+                                <p>Registra messaggi eliminati o modificati dagli utenti.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Log Membri</h3>
+                                <p>Cronologia di cambi nickname, ruoli assegnati ed entrate/uscite.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIA: Utility -->
+            <section id="view-cat-utility" class="view">
+                <header class="page-header">
+                    <h1>Utility</h1>
+                    <p>Funzionalità extra e automazioni comode per la community.</p>
+                </header>
+
+                <div class="modules-grid">
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Comandi Custom</h3>
+                                <p>Crea comandi personalizzati con risposte rapide o embed.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card disabled">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Ruoli Automatici</h3>
+                                <p>Assegna uno o più ruoli in automatico ai nuovi arrivati.</p>
+                            </div>
+                        </div>
+                        <div class="module-card-bottom">
+                            <span class="coming-soon">In arrivo</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DETTAGLIO IMPOSTAZIONI: Benvenuto & Addio -->
+            <section id="view-settings-welcome" class="view">
+                <header class="page-header with-back">
+                    <div>
+                        <button class="btn-back" data-view="cat-server">← Torna a Gestione Server</button>
+                        <h1>Benvenuto & Addio</h1>
+                        <p>Configura ogni singolo evento e salva le modifiche al volo.</p>
+                    </div>
+                    <button id="saveBtn" class="btn-primary">Salva Modifiche</button>
+                </header>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="welcome">Evento Join (Benvenuto)</button>
+                    <button class="tab-btn" data-tab="goodbye">Evento Leave (Addio)</button>
+                </div>
+
+                <!-- Tab Join -->
+                <div id="tab-welcome" class="tab-panel active">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Evento Benvenuto</h3>
+                                <p>Abilita o disabilita i messaggi quando un utente entra nel server.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="welcomeEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label for="welcomeChannelId">ID Canale Benvenuto</label>
+                            <input type="text" id="welcomeChannelId" placeholder="Es. 123456789012345678">
+                        </div>
+
+                        <div class="field">
+                            <label for="welcomeMessage">Messaggio di Benvenuto</label>
+                            <textarea id="welcomeMessage" rows="3"></textarea>
+                            <span class="hint">Variabili disponibili: <code>{user}</code>, <code>{username}</code>, <code>{server}</code>, <code>{count}</code></span>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Welcome Card (Immagine)</h3>
+                                <p>Allega una card grafica con la foto profilo dell'utente al centro.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="welcomeSendCard">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="welcomeCardTitle">Titolo della Card</label>
+                                <input type="text" id="welcomeCardTitle" placeholder="BENVENUTO!">
+                            </div>
+                            <div class="field">
+                                <label for="welcomeCardColor">Colore Accento</label>
+                                <input type="color" id="welcomeCardColor" value="#23a559">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Leave -->
+                <div id="tab-goodbye" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Evento Addio</h3>
+                                <p>Abilita o disabilita i messaggi quando un utente esce dal server.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="goodbyeEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label for="goodbyeChannelId">ID Canale Addio</label>
+                            <input type="text" id="goodbyeChannelId" placeholder="Es. 123456789012345678">
+                        </div>
+
+                        <div class="field">
+                            <label for="goodbyeMessage">Messaggio di Addio</label>
+                            <textarea id="goodbyeMessage" rows="3"></textarea>
+                            <span class="hint">Variabili disponibili: <code>{username}</code>, <code>{server}</code>, <code>{count}</code></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast">Impostazioni salvate!</div>
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

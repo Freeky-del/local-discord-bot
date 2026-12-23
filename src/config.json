@@ -1,0 +1,17 @@
+{
+    "language": "it",
+    "welcome": {
+        "enabled": true,
+        "channelId": "",
+        "message": "Ciao {user}, benvenuto in **{server}**! Ora siamo in **{count}** membri.",
+        "sendCard": true,
+        "cardTitle": "BENVENUTO!",
+        "cardColor": "#23a559"
+    },
+    "goodbye": {
+        "enabled": true,
+        "channelId": "",
+        "message": "**{username}** è uscito dal server. Ora siamo in **{count}** membri.",
+        "sendCard": false
+    }
+}
