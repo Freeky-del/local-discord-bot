@@ -32,7 +32,7 @@ A modular **Discord.js** bot paired with a modern, lightweight **local web dashb
 
 ### 1. Clone the repository
 ```bash
-git clone [https://github.com/Freeky-del/local-discord-bot.git](https://github.com/Freeky-del/local-discord-bot.git)
+git clone https://github.com/Freeky-del/local-discord-bot.git
 cd local-discord-bot
 ```
 
