@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,6 +42,17 @@
         <main class="main-content">
             <!-- Selettore lingua globale con bandiere reali (funziona anche su Windows) -->
             <div class="top-bar">
+                <div class="guild-dropdown" id="guildDropdown">
+                    <button type="button" class="guild-current" id="guildCurrent" aria-haspopup="listbox" aria-expanded="false">
+                        <i class="fa-solid fa-server"></i>
+                        <span id="guildCurrentLabel">Nessun server trovato</span>
+                        <span class="lang-arrow">▾</span>
+                    </button>
+                    <ul class="guild-menu" id="guildMenu" role="listbox"></ul>
+                </div>
+                <select id="guildSelect" hidden>
+                    <option value="">Nessun server trovato</option>
+                </select>
                 <div class="lang-dropdown" id="langDropdown">
                     <button type="button" class="lang-current" id="langCurrent" aria-haspopup="listbox" aria-expanded="false">
                         <img id="langCurrentFlag" src="https://flagcdn.com/w20/it.png" alt="IT" width="20" height="15">
@@ -108,6 +120,30 @@
                         <strong id="tag" class="stat-value small">-</strong>
                     </div>
                 </div>
+
+                <!-- Controlli rapidi del bot -->
+                <div class="settings-card control-card">
+                    <div class="settings-row">
+                        <div>
+                            <h3>Controlli Bot</h3>
+                            <p>Gestisci lo stato operativo del bot direttamente dalla dashboard.</p>
+                        </div>
+                        <div class="control-actions">
+                            <a id="btnInviteBot" class="btn-ctrl btn-invite disabled" href="#" target="_blank" rel="noopener noreferrer">
+                                <i class="fa-solid fa-user-plus"></i> <span>Invita nel Server</span>
+                            </a>
+                            <button id="btnPauseBot" class="btn-ctrl btn-pause">
+                                <i class="fa-solid fa-pause"></i> <span>Metti in pausa</span>
+                            </button>
+                            <button id="btnRestartBot" class="btn-ctrl btn-restart">
+                                <i class="fa-solid fa-rotate-right"></i> <span>Riavvia</span>
+                            </button>
+                            <button id="btnShutdownBot" class="btn-ctrl btn-shutdown">
+                                <i class="fa-solid fa-power-off"></i> <span>Spegni</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <!-- CATEGORIA: Gestione Server -->
@@ -147,6 +183,38 @@
                         </div>
                         <div class="module-card-bottom">
                             <button class="btn-secondary" data-open-module="settings-welcome" data-tab="goodbye">Impostazioni</button>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Messaggi Privati (DM)</h3>
+                                <p>Invia un DM automatico di benvenuto, indipendente dai canali del server.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cardDmToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="module-card-bottom">
+                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="dm">Impostazioni</button>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-card-top">
+                            <div>
+                                <h3>Auto-Role</h3>
+                                <p>Assegna automaticamente uno o più ruoli quando un utente entra nel server.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cardAutoRoleToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="module-card-bottom">
+                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="autorole">Impostazioni</button>
                         </div>
                     </div>
                 </div>
@@ -302,12 +370,12 @@
                 </div>
             </section>
 
-            <!-- DETTAGLIO IMPOSTAZIONI: Benvenuto & Addio -->
+            <!-- DETTAGLIO IMPOSTAZIONI: Benvenuto, Addio & DM -->
             <section id="view-settings-welcome" class="view">
                 <header class="page-header with-back">
                     <div>
                         <button class="btn-back" data-view="cat-server">← Torna a Gestione Server</button>
-                        <h1>Benvenuto & Addio</h1>
+                        <h1>Benvenuto, Addio & DM</h1>
                         <p>Configura ogni singolo evento e salva le modifiche al volo.</p>
                     </div>
                     <button id="saveBtn" class="btn-primary">Salva Modifiche</button>
@@ -316,6 +384,8 @@
                 <div class="tabs">
                     <button class="tab-btn active" data-tab="welcome">Evento Join (Benvenuto)</button>
                     <button class="tab-btn" data-tab="goodbye">Evento Leave (Addio)</button>
+                    <button class="tab-btn" data-tab="dm">Messaggi Privati (DM)</button>
+                    <button class="tab-btn" data-tab="autorole">Auto-Role</button>
                 </div>
 
                 <!-- Tab Join -->
@@ -363,7 +433,69 @@
                             </div>
                             <div class="field">
                                 <label for="welcomeCardColor">Colore Accento</label>
-                                <input type="color" id="welcomeCardColor" value="#23a559">
+                                <div class="color-picker-wrapper" id="welcomeColorPicker">
+                                    <button type="button" class="color-trigger" id="colorTrigger">
+                                        <span class="color-preview" id="colorPreview"></span>
+                                        <span class="color-hex-label" id="colorHexLabel">#5865F2</span>
+                                    </button>
+
+                                    <div class="color-popover" id="colorPopover">
+                                        <div class="cp-sv-area" id="cpSvArea">
+                                            <div class="cp-sv-white"></div>
+                                            <div class="cp-sv-black"></div>
+                                            <div class="cp-sv-thumb" id="cpSvThumb"></div>
+                                        </div>
+
+                                        <input type="range" class="cp-hue-slider" id="cpHueSlider" min="0" max="360" value="235">
+
+                                        <div class="cp-bottom-row">
+                                            <div class="cp-hex-group">
+                                                <span>HEX</span>
+                                                <input type="text" id="cpHexInput" maxlength="7" value="#5865F2">
+                                            </div>
+                                            <div class="cp-presets">
+                                                <button type="button" data-color="#5865F2" style="background:#5865F2"></button>
+                                                <button type="button" data-color="#57F287" style="background:#57F287"></button>
+                                                <button type="button" data-color="#FEE75C" style="background:#FEE75C"></button>
+                                                <button type="button" data-color="#EB459E" style="background:#EB459E"></button>
+                                                <button type="button" data-color="#ED4245" style="background:#ED4245"></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="welcomeCardColor" value="#5865F2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anteprima live stile Discord -->
+                    <div class="settings-card">
+                        <div class="settings-row" style="margin-bottom: 0.4rem;">
+                            <div>
+                                <h3>Anteprima Discord</h3>
+                                <p>Ecco come apparirà il messaggio di benvenuto nella chat del server.</p>
+                            </div>
+                        </div>
+
+                        <div class="discord-preview">
+                            <div class="dp-avatar">
+                                <i class="fa-brands fa-discord"></i>
+                            </div>
+                            <div class="dp-content">
+                                <div class="dp-header">
+                                    <span class="dp-bot-name" id="dpBotName">LocalBot</span>
+                                    <span class="dp-app-badge"><i class="fa-solid fa-check"></i> APP</span>
+                                    <span class="dp-timestamp">Oggi alle 21:30</span>
+                                </div>
+                                <div class="dp-message" id="dpMessage"></div>
+
+                                <div class="dp-card" id="dpCard">
+                                    <div class="dp-card-avatar">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <div class="dp-card-title" id="dpCardTitle">BENVENUTO!</div>
+                                    <div class="dp-card-sub">NuovoUtente • Membro #128</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -392,6 +524,79 @@
                             <label for="goodbyeMessage">Messaggio di Addio</label>
                             <textarea id="goodbyeMessage" rows="3"></textarea>
                             <span class="hint">Variabili disponibili: <code>{username}</code>, <code>{server}</code>, <code>{count}</code></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Messaggi Privati (DM) -->
+                <div id="tab-dm" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Modulo DM</h3>
+                                <p>Interruttore generale per i messaggi privati in entrata e in uscita.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="dmEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>DM di Benvenuto (Join)</h3>
+                                <p>Invia un messaggio privato quando un nuovo utente entra nel server.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="dmWelcomeEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label for="dmWelcomeMessage">Testo del DM di Benvenuto</label>
+                            <textarea id="dmWelcomeMessage" rows="3" placeholder="Ciao {username}! Grazie per essere entrato in **{server}** 🎉"></textarea>
+                            <span class="hint">Variabili disponibili: <code>{user}</code>, <code>{username}</code>, <code>{server}</code>, <code>{count}</code></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tab Auto-Role -->
+                <div id="tab-autorole" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Modulo Auto-Role</h3>
+                                <p>Assegna automaticamente i ruoli selezionati ai nuovi membri.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="autoRoleEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-row" style="margin-top: 1rem;">
+                            <div>
+                                <h3>Ignora Bot</h3>
+                                <p>Se attivo, il bot non assegnerà ruoli automatici ad altri bot.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="autoRoleIgnoreBots" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row" style="margin-bottom: 0.75rem;">
+                            <div>
+                                <h3>Ruoli da assegnare</h3>
+                                <p>Seleziona uno o più ruoli. Il ruolo del bot su Discord deve essere più in alto di quelli scelti.</p>
+                            </div>
+                        </div>
+                        <div id="autoRoleList" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                            <span style="color:var(--text-muted); font-size:0.88rem;">Seleziona un server per caricare i ruoli...</span>
                         </div>
                     </div>
                 </div>

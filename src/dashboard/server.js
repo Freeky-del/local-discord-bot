@@ -2,6 +2,33 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 
+const DEFAULT_GUILD_CONFIG = {
+    welcome: {
+        enabled: false,
+        channelId: '',
+        message: 'Ciao {user}, benvenuto in **{server}**! Ora siamo in **{count}** membri.',
+        sendCard: true,
+        cardTitle: 'BENVENUTO!',
+        cardColor: '#5865F2'
+    },
+    goodbye: {
+        enabled: false,
+        channelId: '',
+        message: '{username} ha lasciato **{server}**.',
+        sendCard: false
+    },
+    dm: {
+        enabled: false,
+        welcomeEnabled: false,
+        welcomeMessage: 'Ciao {username}! Grazie per essere entrato in **{server}** 🎉'
+    },
+    autoRole: {
+        enabled: false,
+        roleIds: [],
+        ignoreBots: true
+    }
+};
+
 // Legge l'oggetto dentro i18n.js
 function readI18n(i18nPath) {
     if (!fs.existsSync(i18nPath)) return {};
@@ -31,6 +58,17 @@ async function translateText(text, targetLang) {
     return data[0].map(part => part[0]).join('');
 }
 
+function readConfig(configPath) {
+    if (!fs.existsSync(configPath)) {
+        return { language: 'it', guilds: {} };
+    }
+    const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+    if (!raw.guilds) {
+        return { language: raw.language || 'it', guilds: {} };
+    }
+    return raw;
+}
+
 function startDashboard(client) {
     const app = express();
     const port = process.env.PORT || 3000;
@@ -43,30 +81,85 @@ function startDashboard(client) {
     // Stato del bot
     app.get('/api/status', (req, res) => {
         res.json({
-            online: client.isReady(),
+            online: client.isReady() || client.ws.status === 0,
+            paused: !!client.isPaused,
             tag: client.user ? client.user.tag : null,
             ping: client.ws.ping,
             guilds: client.guilds.cache.size,
-            uptime: Math.floor(client.uptime / 1000) || 0
+            uptime: Math.floor(client.uptime / 1000) || 0,
+            inviteUrl: client.user
+                ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot%20applications.commands`
+                : null
         });
     });
 
-    // Legge la configurazione
+    // Lista dei server in cui si trova il bot
+    app.get('/api/guilds', (req, res) => {
+        const guilds = client.guilds.cache.map(g => ({
+            id: g.id,
+            name: g.name,
+            icon: g.iconURL({ size: 64 }) || null
+        }));
+        res.json(guilds);
+    });
+
+    // Lista dei ruoli assegnabili del server selezionato
+    app.get('/api/guilds/:guildId/roles', (req, res) => {
+        const guild = client.guilds.cache.get(req.params.guildId);
+        if (!guild) return res.json([]);
+
+        const botHighestPos = guild.members.me?.roles.highest.position ?? 0;
+
+        const roles = guild.roles.cache
+            .filter(r => r.id !== guild.id && !r.managed) // esclude @everyone e ruoli gestiti da bot/integrazioni
+            .sort((a, b) => b.position - a.position)
+            .map(r => ({
+                id: r.id,
+                name: r.name,
+                color: r.hexColor !== '#000000' ? r.hexColor : '#949ba4',
+                assignable: r.position < botHighestPos
+            }));
+
+        res.json(roles);
+    });
+
+    // Legge la configurazione (globale + del server selezionato)
     app.get('/api/config', (req, res) => {
         try {
-            const data = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-            res.json(data);
-        } catch {
+            const { guildId } = req.query;
+            const data = readConfig(configPath);
+            const guildConfig = (guildId && data.guilds[guildId])
+                ? data.guilds[guildId]
+                : DEFAULT_GUILD_CONFIG;
+
+            res.json({
+                language: data.language || 'it',
+                welcome: { ...DEFAULT_GUILD_CONFIG.welcome, ...(guildConfig.welcome || {}) },
+                goodbye: { ...DEFAULT_GUILD_CONFIG.goodbye, ...(guildConfig.goodbye || {}) },
+                dm: { ...DEFAULT_GUILD_CONFIG.dm, ...(guildConfig.dm || {}) },
+                autoRole: { ...DEFAULT_GUILD_CONFIG.autoRole, ...(guildConfig.autoRole || {}) }
+            });
+        } catch (err) {
+            console.error('[CONFIG] Errore lettura:', err);
             res.status(500).json({ error: 'Impossibile leggere config.json' });
         }
     });
 
-    // Salva la configurazione
+    // Salva la configurazione (globale per lingua, per-server per i moduli)
     app.post('/api/config', (req, res) => {
         try {
-            fs.writeFileSync(configPath, JSON.stringify(req.body, null, 4), 'utf-8');
+            const { language, guildId, welcome, goodbye, dm, autoRole } = req.body;
+            const data = readConfig(configPath);
+
+            if (language) data.language = language;
+            if (guildId) {
+                data.guilds[guildId] = { welcome, goodbye, dm, autoRole };
+            }
+
+            fs.writeFileSync(configPath, JSON.stringify(data, null, 4), 'utf-8');
             res.json({ success: true });
-        } catch {
+        } catch (err) {
+            console.error('[CONFIG] Errore salvataggio:', err);
             res.status(500).json({ error: 'Impossibile salvare config.json' });
         }
     });
@@ -128,6 +221,53 @@ function startDashboard(client) {
         } catch (err) {
             console.error('[I18N] Errore:', err);
             res.status(500).json({ error: 'Errore durante la traduzione automatica' });
+        }
+    });
+
+    app.post('/api/bot/control', async (req, res) => {
+        const { action } = req.body;
+
+        try {
+            if (action === 'pause') {
+                client.isPaused = !client.isPaused;
+                console.log(`[BOT] Stato pausa: ${client.isPaused ? 'IN PAUSA' : 'ATTIVO'}`);
+                return res.json({ success: true, paused: client.isPaused });
+            }
+
+            if (action === 'restart') {
+                console.log('[BOT] Riavvio in corso...');
+                client.isPaused = false;
+                await client.destroy();
+                await client.login(process.env.DISCORD_TOKEN);
+
+                // Aspetta che il bot sia davvero tornato pronto (max 10s)
+                await new Promise((resolve) => {
+                    if (client.isReady()) return resolve();
+                    const timer = setTimeout(resolve, 10000);
+                    client.once('clientReady', () => {
+                        clearTimeout(timer);
+                        resolve();
+                    });
+                });
+
+                console.log('[BOT] Riavviato correttamente!');
+                return res.json({ success: true, online: client.isReady() });
+            }
+
+            if (action === 'shutdown') {
+                console.log('[BOT] Spegnimento richiesto dalla dashboard...');
+                res.json({ success: true });
+                setTimeout(async () => {
+                    try { await client.destroy(); } catch {}
+                    process.exit(0);
+                }, 400);
+                return;
+            }
+
+            res.status(400).json({ error: 'Azione non valida' });
+        } catch (err) {
+            console.error('[BOT] Errore controllo:', err);
+            res.status(500).json({ error: 'Errore durante l\'esecuzione del comando' });
         }
     });
 
