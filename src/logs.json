@@ -1,0 +1,52 @@
+{
+  "1060637711557460041": [
+    {
+      "id": "1798325613575-younn",
+      "timestamp": "2026-12-26T22:53:33.571Z",
+      "type": "messages",
+      "title": "🗑️ Messaggio eliminato",
+      "color": "#ed4245",
+      "description": "",
+      "fields": [
+        {
+          "name": "Autore",
+          "value": "<@658759959118479360> (`frisco._`)"
+        },
+        {
+          "name": "Canale",
+          "value": "<#1060637712555724892>"
+        },
+        {
+          "name": "Eliminato da",
+          "value": "<@658759959118479360> (`frisco._`)"
+        },
+        {
+          "name": "Contenuto",
+          "value": "asfadsfas"
+        }
+      ]
+    },
+    {
+      "id": "1798325597693-bl2n1",
+      "timestamp": "2026-12-26T22:53:17.691Z",
+      "type": "server",
+      "title": "➕ Canale creato",
+      "color": "#57f287",
+      "description": "",
+      "fields": [
+        {
+          "name": "Canale",
+          "value": "<#1586517291678568498> (`#adsf`)"
+        },
+        {
+          "name": "Tipo",
+          "value": "Testuale"
+        },
+        {
+          "name": "Creato da",
+          "value": "<@658759959118479360> (`frisco._`)"
+        }
+      ]
+    }
+  ]
+}

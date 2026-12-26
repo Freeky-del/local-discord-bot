@@ -12,7 +12,7 @@
 </head>
 <body>
     <div class="app-layout">
-        <!-- Sidebar sinistra con categorie preimpostate -->
+        <!-- Sidebar sinistra -->
         <aside class="sidebar">
             <div class="brand">
                 <div class="brand-dot"></div>
@@ -40,12 +40,12 @@
 
         <!-- Area principale -->
         <main class="main-content">
-            <!-- Selettore lingua globale con bandiere reali (funziona anche su Windows) -->
+            <!-- Top bar: selettore server + selettore lingua -->
             <div class="top-bar">
                 <div class="guild-dropdown" id="guildDropdown">
                     <button type="button" class="guild-current" id="guildCurrent" aria-haspopup="listbox" aria-expanded="false">
                         <i class="fa-solid fa-server"></i>
-                        <span id="guildCurrentLabel">Nessun server trovato</span>
+                        <span id="guildCurrentLabel" data-no-translate>Nessun server trovato</span>
                         <span class="lang-arrow">▾</span>
                     </button>
                     <ul class="guild-menu" id="guildMenu" role="listbox"></ul>
@@ -53,6 +53,7 @@
                 <select id="guildSelect" hidden>
                     <option value="">Nessun server trovato</option>
                 </select>
+
                 <div class="lang-dropdown" id="langDropdown">
                     <button type="button" class="lang-current" id="langCurrent" aria-haspopup="listbox" aria-expanded="false">
                         <img id="langCurrentFlag" src="https://flagcdn.com/w20/it.png" alt="IT" width="20" height="15">
@@ -83,7 +84,6 @@
                         </li>
                     </ul>
                 </div>
-                <!-- Select nascosto per mantenere 100% la compatibilità con app.js -->
                 <select id="languageSelect" hidden>
                     <option value="it">Italiano</option>
                     <option value="en">English</option>
@@ -121,7 +121,6 @@
                     </div>
                 </div>
 
-                <!-- Controlli rapidi del bot -->
                 <div class="settings-card control-card">
                     <div class="settings-row">
                         <div>
@@ -152,72 +151,7 @@
                     <h1>Gestione Server</h1>
                     <p>Configura accoglienza, messaggi di uscita e impostazioni dei membri.</p>
                 </header>
-
-                <div class="modules-grid">
-                    <div class="module-card">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Benvenuto (Join)</h3>
-                                <p>Invia un messaggio e una welcome card opzionale quando un utente entra.</p>
-                            </div>
-                            <label class="switch">
-                                <input type="checkbox" id="cardWelcomeToggle">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <div class="module-card-bottom">
-                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="welcome">Impostazioni</button>
-                        </div>
-                    </div>
-
-                    <div class="module-card">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Addio (Leave)</h3>
-                                <p>Avvisa il server quando un membro decide di uscire.</p>
-                            </div>
-                            <label class="switch">
-                                <input type="checkbox" id="cardGoodbyeToggle">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <div class="module-card-bottom">
-                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="goodbye">Impostazioni</button>
-                        </div>
-                    </div>
-
-                    <div class="module-card">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Messaggi Privati (DM)</h3>
-                                <p>Invia un DM automatico di benvenuto, indipendente dai canali del server.</p>
-                            </div>
-                            <label class="switch">
-                                <input type="checkbox" id="cardDmToggle">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <div class="module-card-bottom">
-                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="dm">Impostazioni</button>
-                        </div>
-                    </div>
-
-                    <div class="module-card">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Auto-Role</h3>
-                                <p>Assegna automaticamente uno o più ruoli quando un utente entra nel server.</p>
-                            </div>
-                            <label class="switch">
-                                <input type="checkbox" id="cardAutoRoleToggle">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <div class="module-card-bottom">
-                            <button class="btn-secondary" data-open-module="settings-welcome" data-tab="autorole">Impostazioni</button>
-                        </div>
-                    </div>
-                </div>
+                <div class="modules-grid" id="grid-cat-server"></div>
             </section>
 
             <!-- CATEGORIA: Moderazione -->
@@ -226,80 +160,7 @@
                     <h1>Moderazione</h1>
                     <p>Strumenti automatici per mantenere pulito e sicuro il server.</p>
                 </header>
-
-                <div class="modules-grid">
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>AutoMod</h3>
-                                <p>Blocco automatico di spam, link sospetti, parole vietate e flood nei canali.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Anti-Raid</h3>
-                                <p>Rileva ingressi di massa sospetti e mette il server in modalità protetta.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Sistema Warn</h3>
-                                <p>Gestisci avvisi agli utenti con soglie automatiche per timeout, kick o ban.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Comandi Staff</h3>
-                                <p>Slash command pronti all'uso per ban, kick, timeout e gestione rapida.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Slowmode & Purge</h3>
-                                <p>Rallenta le chat affollate e cancella blocchi di messaggi in un clic.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Quarantena</h3>
-                                <p>Isola automaticamente gli account appena creati o sospetti per verifica.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-                </div>
+                <div class="modules-grid" id="grid-cat-moderation"></div>
             </section>
 
             <!-- CATEGORIA: Log & Eventi -->
@@ -308,32 +169,7 @@
                     <h1>Log & Eventi</h1>
                     <p>Tieni traccia di tutto ciò che succede nei canali del server.</p>
                 </header>
-
-                <div class="modules-grid">
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Log Messaggi</h3>
-                                <p>Registra messaggi eliminati o modificati dagli utenti.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Log Membri</h3>
-                                <p>Cronologia di cambi nickname, ruoli assegnati ed entrate/uscite.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-                </div>
+                <div class="modules-grid" id="grid-cat-logs"></div>
             </section>
 
             <!-- CATEGORIA: Utility -->
@@ -342,35 +178,10 @@
                     <h1>Utility</h1>
                     <p>Funzionalità extra e automazioni comode per la community.</p>
                 </header>
-
-                <div class="modules-grid">
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Comandi Custom</h3>
-                                <p>Crea comandi personalizzati con risposte rapide o embed.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card disabled">
-                        <div class="module-card-top">
-                            <div>
-                                <h3>Ruoli Automatici</h3>
-                                <p>Assegna uno o più ruoli in automatico ai nuovi arrivati.</p>
-                            </div>
-                        </div>
-                        <div class="module-card-bottom">
-                            <span class="coming-soon">In arrivo</span>
-                        </div>
-                    </div>
-                </div>
+                <div class="modules-grid" id="grid-cat-utility"></div>
             </section>
 
-            <!-- DETTAGLIO IMPOSTAZIONI: Benvenuto, Addio & DM -->
+            <!-- DETTAGLIO IMPOSTAZIONI: Benvenuto, Addio, DM & Auto-Role -->
             <section id="view-settings-welcome" class="view">
                 <header class="page-header with-back">
                     <div>
@@ -403,8 +214,16 @@
                         </div>
 
                         <div class="field">
-                            <label for="welcomeChannelId">ID Canale Benvenuto</label>
-                            <input type="text" id="welcomeChannelId" placeholder="Es. 123456789012345678">
+                            <label>Canale Benvenuto</label>
+                            <div class="channel-dropdown" id="welcomeChannelDropdown">
+                                <button type="button" class="channel-current" id="welcomeChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="welcomeChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="welcomeChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="welcomeChannelId" value="">
                         </div>
 
                         <div class="field">
@@ -468,7 +287,6 @@
                         </div>
                     </div>
 
-                    <!-- Anteprima live stile Discord -->
                     <div class="settings-card">
                         <div class="settings-row" style="margin-bottom: 0.4rem;">
                             <div>
@@ -516,8 +334,16 @@
                         </div>
 
                         <div class="field">
-                            <label for="goodbyeChannelId">ID Canale Addio</label>
-                            <input type="text" id="goodbyeChannelId" placeholder="Es. 123456789012345678">
+                            <label>Canale Addio</label>
+                            <div class="channel-dropdown" id="goodbyeChannelDropdown">
+                                <button type="button" class="channel-current" id="goodbyeChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="goodbyeChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="goodbyeChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="goodbyeChannelId" value="">
                         </div>
 
                         <div class="field">
@@ -534,7 +360,7 @@
                         <div class="settings-row">
                             <div>
                                 <h3>Stato Modulo DM</h3>
-                                <p>Interruttore generale per i messaggi privati in entrata e in uscita.</p>
+                                <p>Interruttore generale per il messaggio privato di benvenuto.</p>
                             </div>
                             <label class="switch">
                                 <input type="checkbox" id="dmEnabled">
@@ -562,6 +388,7 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- Tab Auto-Role -->
                 <div id="tab-autorole" class="tab-panel">
                     <div class="settings-card">
@@ -595,8 +422,214 @@
                                 <p>Seleziona uno o più ruoli. Il ruolo del bot su Discord deve essere più in alto di quelli scelti.</p>
                             </div>
                         </div>
-                        <div id="autoRoleList" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                        <div id="autoRoleList" class="role-chips-list">
                             <span style="color:var(--text-muted); font-size:0.88rem;">Seleziona un server per caricare i ruoli...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DETTAGLIO IMPOSTAZIONI: Log & Eventi -->
+            <section id="view-settings-logs" class="view">
+                <header class="page-header with-back">
+                    <div>
+                        <button class="btn-back" data-view="cat-logs">← Torna a Log & Eventi</button>
+                        <h1>Log & Eventi</h1>
+                        <p>Scegli dove registrare automaticamente le attività del server.</p>
+                    </div>
+                    <button id="saveLogsBtn" class="btn-primary">Salva Modifiche</button>
+                </header>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="log-messages">Log Messaggi</button>
+                    <button class="tab-btn" data-tab="log-members">Log Membri</button>
+                    <button class="tab-btn" data-tab="log-moderation">Log Moderazione</button>
+                    <button class="tab-btn" data-tab="log-voice">Log Vocali</button>
+                    <button class="tab-btn" data-tab="log-server">Log Server & Canali</button>
+                    <button class="tab-btn" data-tab="log-viewer">Log Viewer</button>
+                </div>
+
+                <!-- Tab Log Messaggi -->
+                <div id="tab-log-messages" class="tab-panel active">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Log Messaggi</h3>
+                                <p>Registra messaggi eliminati, eliminazioni di massa e modifiche.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="logMessagesEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label>Canale Log Messaggi</label>
+                            <div class="channel-dropdown" id="logMessagesChannelDropdown">
+                                <button type="button" class="channel-current" id="logMessagesChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="logMessagesChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="logMessagesChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="logMessagesChannelId" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Log Membri -->
+                <div id="tab-log-members" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Log Membri</h3>
+                                <p>Registra entrate, uscite, cambi nickname, ruoli e avatar.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="logMembersEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label>Canale Log Membri</label>
+                            <div class="channel-dropdown" id="logMembersChannelDropdown">
+                                <button type="button" class="channel-current" id="logMembersChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="logMembersChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="logMembersChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="logMembersChannelId" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Log Moderazione -->
+                <div id="tab-log-moderation" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Log Moderazione</h3>
+                                <p>Registra ban, unban, kick, timeout e warn con moderatore e motivo.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="logModerationEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label>Canale Log Moderazione</label>
+                            <div class="channel-dropdown" id="logModerationChannelDropdown">
+                                <button type="button" class="channel-current" id="logModerationChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="logModerationChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="logModerationChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="logModerationChannelId" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Log Vocali -->
+                <div id="tab-log-voice" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Log Vocali</h3>
+                                <p>Traccia ingressi, uscite, spostamenti e mute/deafen nei canali vocali.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="logVoiceEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label>Canale Log Vocali</label>
+                            <div class="channel-dropdown" id="logVoiceChannelDropdown">
+                                <button type="button" class="channel-current" id="logVoiceChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="logVoiceChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="logVoiceChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="logVoiceChannelId" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Log Server & Canali -->
+                <div id="tab-log-server" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Stato Log Server & Canali</h3>
+                                <p>Registra creazione, modifica ed eliminazione di canali, ruoli e inviti.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="logServerEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label>Canale Log Server & Canali</label>
+                            <div class="channel-dropdown" id="logServerChannelDropdown">
+                                <button type="button" class="channel-current" id="logServerChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span id="logServerChannelLabel">Seleziona un canale...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="logServerChannelMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="logServerChannelId" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Log Viewer -->
+                <div id="tab-log-viewer" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Cronologia Log in Dashboard</h3>
+                                <p>Esplora, filtra e cerca tra gli ultimi 300 eventi registrati nel server.</p>
+                            </div>
+                            <div class="log-viewer-actions">
+                                <button type="button" id="logViewerRefreshBtn" class="btn-secondary">
+                                    <i class="fa-solid fa-rotate-right"></i> <span>Aggiorna</span>
+                                </button>
+                                <button type="button" id="logViewerClearBtn" class="btn-ctrl btn-shutdown">
+                                    <i class="fa-solid fa-trash"></i> <span>Svuota</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="log-viewer-controls">
+                            <div class="log-search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="logViewerSearch" placeholder="Cerca per utente, moderatore, canale, motivo...">
+                            </div>
+
+                            <div class="log-filter-pills" id="logViewerFilters">
+                                <button type="button" class="log-pill active" data-type="all">Tutti</button>
+                                <button type="button" class="log-pill" data-type="messages">Messaggi</button>
+                                <button type="button" class="log-pill" data-type="members">Membri</button>
+                                <button type="button" class="log-pill" data-type="moderation">Moderazione</button>
+                                <button type="button" class="log-pill" data-type="voice">Vocali</button>
+                                <button type="button" class="log-pill" data-type="server">Server</button>
+                            </div>
+                        </div>
+
+                        <div id="logViewerList" class="log-viewer-list">
+                            <div class="log-empty">Seleziona un server per visualizzare i log.</div>
                         </div>
                     </div>
                 </div>
@@ -605,7 +638,22 @@
     </div>
 
     <div id="toast" class="toast">Impostazioni salvate!</div>
+
     <script src="i18n.js"></script>
+    <script src="modules/server.js"></script>
+    <script src="modules/moderation.js"></script>
+    <script src="modules/logs.js"></script>
+    <script src="modules/utility.js"></script>
+    <script src="modules/registry.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/i18n-engine.js"></script>
+    <script src="js/color-picker.js"></script>
+    <script src="js/preview.js"></script>
+    <script src="js/status.js"></script>
+    <script src="js/server-data.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/log-viewer.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

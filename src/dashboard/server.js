@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const { getLogs, clearLogs } = require('../bot/utils/logStore');
 
 const DEFAULT_GUILD_CONFIG = {
     welcome: {
@@ -26,6 +27,13 @@ const DEFAULT_GUILD_CONFIG = {
         enabled: false,
         roleIds: [],
         ignoreBots: true
+    },
+    logs: {
+        messages: { enabled: false, channelId: '' },
+        members: { enabled: false, channelId: '' },
+        moderation: { enabled: false, channelId: '' },
+        voice: { enabled: false, channelId: '' },
+        server: { enabled: false, channelId: '' }
     }
 };
 
@@ -123,6 +131,23 @@ function startDashboard(client) {
         res.json(roles);
     });
 
+    // Lista dei canali testuali del server selezionato
+    app.get('/api/guilds/:guildId/channels', (req, res) => {
+        const guild = client.guilds.cache.get(req.params.guildId);
+        if (!guild) return res.json([]);
+
+        const channels = guild.channels.cache
+            .filter(c => c.isTextBased() && !c.isThread() && !c.isVoiceBased())
+            .sort((a, b) => a.rawPosition - b.rawPosition)
+            .map(c => ({
+                id: c.id,
+                name: c.name,
+                category: c.parent ? c.parent.name : null
+            }));
+
+        res.json(channels);
+    });
+
     // Legge la configurazione (globale + del server selezionato)
     app.get('/api/config', (req, res) => {
         try {
@@ -137,7 +162,14 @@ function startDashboard(client) {
                 welcome: { ...DEFAULT_GUILD_CONFIG.welcome, ...(guildConfig.welcome || {}) },
                 goodbye: { ...DEFAULT_GUILD_CONFIG.goodbye, ...(guildConfig.goodbye || {}) },
                 dm: { ...DEFAULT_GUILD_CONFIG.dm, ...(guildConfig.dm || {}) },
-                autoRole: { ...DEFAULT_GUILD_CONFIG.autoRole, ...(guildConfig.autoRole || {}) }
+                autoRole: { ...DEFAULT_GUILD_CONFIG.autoRole, ...(guildConfig.autoRole || {}) },
+                logs: {
+                    messages: { ...DEFAULT_GUILD_CONFIG.logs.messages, ...(guildConfig.logs?.messages || {}) },
+                    members: { ...DEFAULT_GUILD_CONFIG.logs.members, ...(guildConfig.logs?.members || {}) },
+                    moderation: { ...DEFAULT_GUILD_CONFIG.logs.moderation, ...(guildConfig.logs?.moderation || {}) },
+                    voice: { ...DEFAULT_GUILD_CONFIG.logs.voice, ...(guildConfig.logs?.voice || {}) },
+                    server: { ...DEFAULT_GUILD_CONFIG.logs.server, ...(guildConfig.logs?.server || {}) }
+                }
             });
         } catch (err) {
             console.error('[CONFIG] Errore lettura:', err);
@@ -148,12 +180,12 @@ function startDashboard(client) {
     // Salva la configurazione (globale per lingua, per-server per i moduli)
     app.post('/api/config', (req, res) => {
         try {
-            const { language, guildId, welcome, goodbye, dm, autoRole } = req.body;
+            const { language, guildId, welcome, goodbye, dm, autoRole, logs } = req.body;
             const data = readConfig(configPath);
 
             if (language) data.language = language;
             if (guildId) {
-                data.guilds[guildId] = { welcome, goodbye, dm, autoRole };
+                data.guilds[guildId] = { welcome, goodbye, dm, autoRole, logs };
             }
 
             fs.writeFileSync(configPath, JSON.stringify(data, null, 4), 'utf-8');
@@ -269,6 +301,28 @@ function startDashboard(client) {
             console.error('[BOT] Errore controllo:', err);
             res.status(500).json({ error: 'Errore durante l\'esecuzione del comando' });
         }
+    });
+
+    app.get('/api/logs', (req, res) => {
+        const guildId = String(req.query.guildId || '').trim();
+        if (!guildId) return res.json({ logs: [] });
+
+        const type = String(req.query.type || 'all').trim();
+        const search = String(req.query.search || '').trim();
+        const limit = Number(req.query.limit) || 100;
+
+        const logs = getLogs(guildId, { type, search, limit });
+        res.json({ logs });
+    });
+
+    app.delete('/api/logs', (req, res) => {
+        const guildId = String(req.query.guildId || '').trim();
+        if (!guildId) {
+            return res.status(400).json({ error: 'guildId mancante' });
+        }
+
+        clearLogs(guildId);
+        res.json({ ok: true });
     });
 
     app.listen(port, '127.0.0.1', () => {

@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.1.0] - 2026-12-27
+
+### Added
+- **Complete Logs & Events System:**
+  - Added 16 new modular Discord event handlers under `src/bot/events/`: `channelCreate.js`, `channelDelete.js`, `channelUpdate.js`, `guildBanAdd.js`, `guildBanRemove.js`, `guildMemberUpdate.js`, `inviteCreate.js`, `inviteDelete.js`, `messageDelete.js`, `messageDeleteBulk.js`, `messageUpdate.js`, `roleCreate.js`, `roleDelete.js`, `roleUpdate.js`, `userUpdate.js`, and `voiceStateUpdate.js`.
+  - Added `src/bot/utils/logStore.js` to persist up to 300 events per server inside `src/logs.json`.
+  - Added `src/bot/utils/sendLog.js` to dispatch log embeds to Discord channels, translate static embed strings via `src/bot/utils/i18n.js`, and archive entries with isolated `try/catch` blocks so translation errors never block saving.
+  - Added `GET /api/logs` and `DELETE /api/logs` endpoints in `src/dashboard/server.js`.
+- **Dashboard Log Viewer:**
+  - Added `src/dashboard/public/js/log-viewer.js` with real-time search, category filter pills (`all`, `messages`, `members`, `moderation`, `voice`, `server`), manual refresh, and clear-logs confirmation.
+  - Added automatic polling every 3 seconds when the **Log Viewer** tab is active (with signature checking to avoid unnecessary DOM redraws).
+  - Added a 6th **Log Viewer** card in `src/dashboard/public/modules/logs.js` with a custom `Apri` button label.
+- **Custom Card Button Labels:** Updated `src/dashboard/public/modules/registry.js` to support an optional `buttonLabel` property (defaults to `Impostazioni`).
+- **Modular Dashboard Frontend:** Split dashboard logic into dedicated modules under `src/dashboard/public/js/` (`color-picker.js`, `config.js`, `i18n-engine.js`, `log-viewer.js`, `preview.js`, `server-data.js`, `state.js`, `status.js`, `ui.js`) and `src/dashboard/public/modules/` (`logs.js`, `moderation.js`, `registry.js`, `server.js`, `utility.js`).
+
+### Changed
+- **Performance Optimizations:** Refined `src/dashboard/public/style.css` (capped `backdrop-filter`, removed fixed `will-change` and `transition: all`, added CSS containment) and added DOM caching in `src/dashboard/public/js/status.js` to keep the dashboard smooth even without hardware acceleration.
+- **Translation Protection:** Added `data-no-translate` attributes to dynamic server names, roles, and log content to prevent automatic translation from altering proper names.
+- Updated `README.md` with v2.1.0 features, the full project tree, and updated roadmap progress.
+
+### Fixed
+- Fixed **Log Viewer** showing *"Seleziona un server per visualizzare i log."* on first open by triggering `loadLogs()` after `loadGuilds()` resolves in `src/dashboard/public/js/server-data.js` and observing tab visibility changes with a `MutationObserver` in `src/dashboard/public/js/log-viewer.js`.
+- Fixed the `Log Viewer` tab button placement inside `#view-settings-logs` and protected `#guildCurrentLabel` from auto-translation.
+
+---
+
 ## [2.0.0] - 2026-12-25
 
 ### Added

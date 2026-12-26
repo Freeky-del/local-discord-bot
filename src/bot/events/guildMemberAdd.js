@@ -3,6 +3,9 @@ const path = require('path');
 const { AttachmentBuilder } = require('discord.js');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 
+const { EmbedBuilder } = require('discord.js');
+const { sendLog } = require('../utils/sendLog');
+
 const configPath = path.join(__dirname, '../../config.json');
 
 module.exports = {
@@ -112,5 +115,21 @@ module.exports = {
         } catch (err) {
             console.error('[WELCOME] Errore evento guildMemberAdd:', err);
         }
+
+        // Log ingresso membro
+        await sendLog(
+            member.guild,
+            'members',
+            new EmbedBuilder()
+                .setColor('#57F287')
+                .setTitle('📥 Membro entrato')
+                .setThumbnail(member.user.displayAvatarURL())
+                .addFields(
+                    { name: 'Utente', value: `${member.user} (\`${member.user.tag}\`)`, inline: true },
+                    { name: 'Membri totali', value: `${member.guild.memberCount}`, inline: true },
+                    { name: 'Account creato', value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>` }
+                )
+                .setTimestamp()
+        );
     }
 };

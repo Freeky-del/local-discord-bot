@@ -1,18 +1,18 @@
 # LocalBot — Discord.js Bot & Local Web Dashboard
 
-A modular **Discord.js** bot paired with a modern, lightweight **local web dashboard** (glassmorphism UI, zero login required for local use) featuring real-time status monitoring, per-server configuration, customizable Welcome/Goodbye messages with graphic Welcome Cards, independent Welcome DMs, Auto-Roles, and automatic multi-language support.
+A modular **Discord.js** bot paired with a modern, lightweight **local web dashboard** (glassmorphism UI, zero login required for local use) featuring real-time status monitoring, per-server configuration, customizable Welcome/Goodbye messages with graphic Welcome Cards, independent Welcome DMs, Auto-Roles, a full **Logs & Events** suite with an auto-updating **Log Viewer**, and automatic multi-language support.
 
 > [!WARNING]
 > **Local Use Only:** This dashboard binds strictly to `127.0.0.1` and has no authentication by design. Do **not** expose it directly to the public internet without adding authentication (e.g., Discord OAuth2) and HTTPS.
 
 ---
 
-## Features (v2.0.0)
+## Features (v2.1.0)
 
-- **Modern Local Dashboard:** Clean sidebar navigation with pre-configured categories (*Overview*, *Server Management*, *Moderation*, *Logs & Events*, *Utility*), glassmorphism styling, custom dropdowns, and smooth hover/zoom transitions.
+- **Modern Local Dashboard:** Clean sidebar navigation with modular categories (*Overview*, *Server Management*, *Moderation*, *Logs & Events*, *Utility*), optimized glassmorphism styling (smooth even without hardware acceleration), custom dropdowns, and hover transitions.
 - **Per-Server Configuration:** Custom glassmorphism server selector allowing independent settings for every server the bot is in, stored inside `src/config.json` mapped by `guildId`.
 - **Real-Time Bot Monitor & Controls:** Live status (Online / Paused / Offline), connected servers count, WebSocket ping, and bot tag, plus quick actions to **Pause/Resume**, **Restart**, **Shutdown**, or **Invite** the bot directly from the dashboard.
-- **Automated Event Loader:** Dynamically loads all event files from `src/bot/events/` on startup with clear console success/failure logging.
+- **Automated Event Loader:** Dynamically loads all 18 event files from `src/bot/events/` on startup with clear console success/failure logging.
 - **Welcome & Goodbye System:**
   - Enable/disable Join and Leave events independently straight from the dashboard.
   - Customizable messages supporting dynamic variables: `{user}`, `{username}`, `{server}`, `{count}`.
@@ -23,7 +23,11 @@ A modular **Discord.js** bot paired with a modern, lightweight **local web dashb
   - **Real-time Discord preview** showing exactly how the message and card will look before saving.
 - **Independent Welcome DMs:** Dedicated *Private Messages (DM)* module allowing you to send an automated welcome DM when a member joins, completely independent of whether the public server welcome message is enabled.
 - **Auto-Role System:** Automatically assign one or more roles to new members on join. Features custom glassmorphism role chips, automatic Discord role-hierarchy checks, and an option to ignore bots.
-- **Auto-Translation (7 Languages):** Built-in language switcher with real country flags (`IT`, `EN`, `ZH`, `RU`, `FR`, `ES`, `DE`). Selecting a new language automatically translates the interface via the local backend and caches the result inside `src/dashboard/public/i18n.js` for instant future loads.
+- **Logs & Events Suite:**
+  - 5 configurable log categories: **Messages**, **Members**, **Moderation**, **Voice**, and **Server & Channels**.
+  - Stores up to 300 events per server locally in `src/logs.json` via `src/bot/utils/logStore.js`.
+  - Built-in **Log Viewer** with real-time search, category filter pills, automatic 3-second polling while open, manual refresh, and clear-logs action.
+- **Auto-Translation (7 Languages):** Built-in language switcher with real country flags (`IT`, `EN`, `ZH`, `RU`, `FR`, `ES`, `DE`). Selecting a new language automatically translates the interface and static log labels via the local backend and caches the result inside `src/dashboard/public/i18n.js` for instant future loads. Dynamic data (server names, roles, usernames, log content) is protected with `data-no-translate`.
 
 ---
 
@@ -32,7 +36,7 @@ A modular **Discord.js** bot paired with a modern, lightweight **local web dashb
 - **Bot:** [discord.js](https://discord.js.org/) (v14)
 - **Image Generation:** [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas)
 - **Backend Dashboard:** [Express](https://expressjs.com/) + `dotenv`
-- **Frontend:** Vanilla HTML5, CSS3 (Glassmorphism), JavaScript, Font Awesome 6 & `Plus Jakarta Sans` font
+- **Frontend:** Vanilla HTML5, CSS3 (Glassmorphism), modular JavaScript, Font Awesome 6 & `Plus Jakarta Sans` font
 
 ---
 
@@ -45,6 +49,7 @@ cd local-discord-bot
 ```
 
 ### 2. Install dependencies
+On Windows, you can simply run `setup.bat`, or install manually:
 ```bash
 npm install
 ```
@@ -57,10 +62,11 @@ PORT=3000
 ```
 
 > [!IMPORTANT]
-> - Make sure **Server Members Intent** is enabled in the [Discord Developer Portal](https://discord.com/developers/applications) under **Bot → Privileged Gateway Intents**, otherwise join/leave events will not fire.
+> - Make sure **Server Members Intent** and **Message Content Intent** are enabled in the [Discord Developer Portal](https://discord.com/developers/applications) under **Bot → Privileged Gateway Intents**, otherwise join/leave and message log events will not fire properly.
 > - For **Auto-Role** to work, the bot needs the **Manage Roles** permission and its role must be positioned **above** the roles you want to assign.
 
 ### 4. Run the bot & dashboard
+On Windows, double-click **`start.bat`**, or run manually:
 ```bash
 node index.js
 ```
@@ -72,38 +78,91 @@ Open your browser and go to **`http://127.0.0.1:3000`**.
 
 ```text
 local-discord-bot/
+├── .dashboard_opened           # (Local) Tracks first dashboard launch
 ├── .env                        # (Ignored by Git) Discord token & port
 ├── .env.example                # Environment variables template
+├── .gitignore
+├── CHANGELOG.md
 ├── index.js                    # Entry point (starts dashboard + bot)
+├── LICENSE
 ├── package.json
+├── package-lock.json
+├── README.md
+├── setup.bat                   # Windows dependency installer
+├── start.bat                   # Windows launcher
 └── src/
     ├── config.json             # Per-server bot settings (updated live via dashboard)
+    ├── logs.json               # Local per-server log archive (auto-generated, max 300/server)
     ├── bot/
     │   ├── client.js           # Discord client & automated event loader
-    │   └── events/
-    │       ├── guildMemberAdd.js     # Public welcome, card, welcome DM & auto-role
-    │       └── guildMemberRemove.js  # Public goodbye message
+    │   ├── events/
+    │   │   ├── channelCreate.js
+    │   │   ├── channelDelete.js
+    │   │   ├── channelUpdate.js
+    │   │   ├── guildBanAdd.js
+    │   │   ├── guildBanRemove.js
+    │   │   ├── guildMemberAdd.js
+    │   │   ├── guildMemberRemove.js
+    │   │   ├── guildMemberUpdate.js
+    │   │   ├── inviteCreate.js
+    │   │   ├── inviteDelete.js
+    │   │   ├── messageDelete.js
+    │   │   ├── messageDeleteBulk.js
+    │   │   ├── messageUpdate.js
+    │   │   ├── roleCreate.js
+    │   │   ├── roleDelete.js
+    │   │   ├── roleUpdate.js
+    │   │   ├── userUpdate.js
+    │   │   └── voiceStateUpdate.js
+    │   └── utils/
+    │       ├── i18n.js         # Shared translation helper & cache writer
+    │       ├── logStore.js     # JSON log persistence (add/get/clear)
+    │       ├── sendLog.js      # Log embed dispatcher & isolated translation
+    │       └── welcomeCard.js  # @napi-rs/canvas welcome card generator
     └── dashboard/
-        ├── server.js           # Express local server, REST API & /api/translate
+        ├── server.js           # Express local server & REST API (/api/config, /api/logs, /api/translate)
         └── public/
+            ├── app.js          # Dashboard bootstrap & polling loop
+            ├── i18n.js         # Auto-generated translation cache
             ├── index.html
-            ├── style.css
-            ├── app.js
-            └── i18n.js         # Auto-generated translation cache
+            ├── style.css       # Optimized glassmorphism stylesheet
+            ├── js/
+            │   ├── color-picker.js
+            │   ├── config.js
+            │   ├── i18n-engine.js
+            │   ├── log-viewer.js
+            │   ├── preview.js
+            │   ├── server-data.js
+            │   ├── state.js
+            │   ├── status.js
+            │   └── ui.js
+            └── modules/
+                ├── logs.js
+                ├── moderation.js
+                ├── registry.js
+                ├── server.js
+                └── utility.js
 ```
 
 ---
 
 ## Roadmap
 
-### Completed (v2.0.0)
+### Completed (v2.1.0)
 - [x] Real-time status overview dashboard & quick bot controls (Pause / Restart / Shutdown / Invite)
 - [x] Per-server configuration with custom glassmorphism server selector
-- [x] Automated event loader with terminal success/failure logging
+- [x] Automated event loader with terminal success/failure logging (18 events)
 - [x] Welcome & Goodbye system with circular avatar cards, custom color picker & live Discord preview
 - [x] Independent Welcome DM module
 - [x] Auto-Role system with multi-role glassmorphism chips & hierarchy checks
 - [x] Automatic multi-language translation with local caching (7 languages)
+- [x] Message logs (deleted, bulk-deleted & edited messages)
+- [x] Member logs (joins, leaves, nickname changes, role updates, avatar changes)
+- [x] Moderation logs (bans, unbans, warns)
+- [x] Voice logs (join, leave, move, mute/deafen events)
+- [x] Channel & Server logs (channel create/delete/update, role edits, invite tracking)
+- [x] Built-in dashboard Log Viewer with search, category filters & auto-update
+- [x] Native channel & role dropdown selectors (no manual ID copying)
 
 ### Planned Features
 - [ ] **Moderation & Security:**
@@ -114,13 +173,6 @@ local-discord-bot/
   - Channel controls (Slowmode, Lock/Unlock, Purge/Clear messages)
   - Quarantine system for newly created or suspicious accounts
   - Ban appeals workflow
-- [ ] **Logs & Events:**
-  - Message logs (deleted, bulk-deleted & edited messages)
-  - Member logs (joins, leaves, nickname changes, role updates, avatar changes)
-  - Moderation logs (bans, kicks, timeouts, warns with moderator & reason)
-  - Voice logs (join, leave, move, mute/deafen events)
-  - Channel & Server logs (channel create/delete/update, role edits, invite tracking)
-  - Built-in dashboard log viewer with search & category filters
 - [ ] **Ticket System:**
   - Customizable ticket panels with buttons or dropdown menus
   - Private support channels with category selection & staff claiming
@@ -128,7 +180,6 @@ local-discord-bot/
   - Automatic HTML/TXT transcripts sent to a log channel or user DM
   - Ticket rating & feedback system
 - [ ] **Server Management:**
-  - Native channel & role dropdown selectors (no more manual ID copying)
   - Reaction Roles / Button Roles & Self-Assignable Role menus
   - Verification Gate (button click or simple captcha before unlocking the server)
   - Custom Embed Builder with live Discord preview & reusable templates

@@ -1,6 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
+const { EmbedBuilder, AuditLogEvent } = require('discord.js');
+const { sendLog } = require('../utils/sendLog');
+
 const configPath = path.join(__dirname, '../../config.json');
 
 module.exports = {
@@ -27,5 +30,45 @@ module.exports = {
         } catch (err) {
             console.error('[GOODBYE] Errore evento guildMemberRemove:', err);
         }
+
+        // Log uscita membro
+        await sendLog(
+            member.guild,
+            'members',
+            new EmbedBuilder()
+                .setColor('#ED4245')
+                .setTitle('📤 Membro uscito')
+                .setThumbnail(member.user.displayAvatarURL())
+                .addFields(
+                    { name: 'Utente', value: `${member.user.tag} (\`${member.id}\`)`, inline: true },
+                    { name: 'Membri rimasti', value: `${member.guild.memberCount}`, inline: true }
+                )
+                .setTimestamp()
+        );
+
+        // Controlla se l'uscita è stata un Kick
+        try {
+            const logs = await member.guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick, limit: 5 });
+            const entry = logs.entries.find(e =>
+                e.target?.id === member.id &&
+                Date.now() - e.createdTimestamp < 5000
+            );
+            if (entry) {
+                await sendLog(
+                    member.guild,
+                    'moderation',
+                    new EmbedBuilder()
+                        .setColor('#FEE75C')
+                        .setTitle('👢 Utente espulso (Kick)')
+                        .setThumbnail(member.user.displayAvatarURL())
+                        .addFields(
+                            { name: 'Utente', value: `${member.user.tag} (\`${member.id}\`)`, inline: true },
+                            { name: 'Moderatore', value: entry.executor ? `${entry.executor} (\`${entry.executor.tag}\`)` : 'Sconosciuto', inline: true },
+                            { name: 'Motivo', value: entry.reason || '*[Nessun motivo specificato]*' }
+                        )
+                        .setTimestamp()
+                );
+            }
+        } catch {}
     }
 };

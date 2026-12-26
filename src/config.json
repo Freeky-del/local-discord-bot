@@ -1,17 +1,53 @@
 {
     "language": "it",
-    "welcome": {
-        "enabled": true,
-        "channelId": "",
-        "message": "Ciao {user}, benvenuto in **{server}**! Ora siamo in **{count}** membri.",
-        "sendCard": true,
-        "cardTitle": "BENVENUTO!",
-        "cardColor": "#23a559"
-    },
-    "goodbye": {
-        "enabled": true,
-        "channelId": "",
-        "message": "**{username}** è uscito dal server. Ora siamo in **{count}** membri.",
-        "sendCard": false
+    "guilds": {
+        "1060637711557460041": {
+            "welcome": {
+                "enabled": false,
+                "channelId": "",
+                "message": "",
+                "sendCard": false,
+                "cardTitle": "BENVENUTO!",
+                "cardColor": "#5764F2"
+            },
+            "goodbye": {
+                "enabled": false,
+                "channelId": "",
+                "message": "",
+                "sendCard": false
+            },
+            "dm": {
+                "enabled": false,
+                "welcomeEnabled": false,
+                "welcomeMessage": ""
+            },
+            "autoRole": {
+                "enabled": false,
+                "roleIds": [],
+                "ignoreBots": true
+            },
+            "logs": {
+                "messages": {
+                    "enabled": true,
+                    "channelId": "1060637712555724892"
+                },
+                "members": {
+                    "enabled": true,
+                    "channelId": "1060637712555724892"
+                },
+                "moderation": {
+                    "enabled": true,
+                    "channelId": "1060637712555724892"
+                },
+                "voice": {
+                    "enabled": true,
+                    "channelId": "1060637712555724892"
+                },
+                "server": {
+                    "enabled": true,
+                    "channelId": "1060637712555724892"
+                }
+            }
+        }
     }
 }
