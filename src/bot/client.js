@@ -7,24 +7,24 @@ const client = new Client({
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.GuildMessageReactions,
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildModeration,
         GatewayIntentBits.GuildVoiceStates,
-        GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildInvites
     ],
     partials: [
         Partials.Channel,
         Partials.GuildMember,
-        Partials.User
+        Partials.User,
+        Partials.Message,
+        Partials.Reaction
     ]
 });
 
-// Stato pausa controllato dalla dashboard
 client.isPaused = false;
 
-// Caricamento automatico eventi dalla cartella events/
-const eventsPath = path.join(__dirname, './events'); // cambia in './events' se la cartella è dentro src/bot/
+const eventsPath = path.join(__dirname, './events');
 let loadedEvents = 0;
 let failedEvents = 0;
 
@@ -62,7 +62,6 @@ if (!fs.existsSync(eventsPath)) {
     console.log(`[EVENTS] Riepilogo: ${loadedEvents} caricati, ${failedEvents} falliti.`);
 }
 
-// Log di conferma quando il bot è pronto
 client.once('clientReady', () => {
     console.log(`[BOT] Online come ${client.user.tag} | Server: ${client.guilds.cache.size}`);
 });

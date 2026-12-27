@@ -22,7 +22,7 @@
                 "welcomeMessage": ""
             },
             "autoRole": {
-                "enabled": false,
+                "enabled": true,
                 "roleIds": [],
                 "ignoreBots": true
             },
@@ -47,6 +47,9 @@
                     "enabled": true,
                     "channelId": "1060637712555724892"
                 }
+            },
+            "reactionRoles": {
+                "enabled": true
             }
         }
     }

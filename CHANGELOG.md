@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.2.0] - 2026-12-27
+
+### Added
+- **Reaction Roles System:**
+  - Added `src/bot/events/messageReactionAdd.js` and `src/bot/events/messageReactionRemove.js` to assign and remove roles automatically when users react/unreact, filtered by per-server `reactionRoles.enabled` state.
+  - Added `src/bot/utils/reactionRoleStore.js` to persist created panels locally inside `src/reactionRoles.json`.
+  - Enabled `GuildMessageReactions` intent plus `Partials.Message` and `Partials.Reaction` in `src/bot/client.js`.
+  - Added REST endpoints in `src/dashboard/server.js`: `GET /api/guilds/:guildId/channels/:channelId/webhooks` (auto-detection), `GET /api/reaction-roles`, `POST /api/reaction-roles`, and `DELETE /api/reaction-roles/:messageId`.
+- **Dashboard Reaction Roles UI:**
+  - Added the **Reaction Roles** module card in `src/dashboard/public/modules/server.js` and its dedicated tab inside `#view-settings-welcome`.
+  - Added `src/dashboard/public/js/reaction-roles.js` supporting **Bot** or **Webhook** sending modes (with automatic webhook detection), **Embed** or **normal message** formats, live Discord preview, dynamic emoji-to-role rows, and active panels management.
+  - Connected `cardReactionRolesToggle` and `reactionRolesEnabled` in `src/dashboard/public/js/state.js` and `src/dashboard/public/js/config.js` for persistent per-server config saving.
+
+### Changed
+- Replaced native `<select>` dropdowns in Reaction Roles with the existing custom glassmorphism `.channel-dropdown` component for channel and webhook selection.
+- Added dedicated `.rr-field-grid` (`1fr 1fr`, stacking on narrow screens) and `.rr-segmented` control styles in `src/dashboard/public/style.css` without altering the global `.field-grid` layout used by the Welcome Card color picker.
+- Updated `README.md` with v2.2.0 features, the updated 20-event project structure, and roadmap progress.
+
+---
+
 ## [2.1.0] - 2026-12-27
 
 ### Added

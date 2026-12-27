@@ -1,19 +1,6 @@
 (function () {
     const el = window.App.el;
 
-    const cpWrapper = document.getElementById('welcomeColorPicker');
-    const cpTrigger = document.getElementById('colorTrigger');
-    const cpPreview = document.getElementById('colorPreview');
-    const cpHexLabel = document.getElementById('colorHexLabel');
-    const cpSvArea = document.getElementById('cpSvArea');
-    const cpSvThumb = document.getElementById('cpSvThumb');
-    const cpHueSlider = document.getElementById('cpHueSlider');
-    const cpHexInput = document.getElementById('cpHexInput');
-    const cpPresets = document.querySelectorAll('.cp-presets button');
-
-    let cpHue = 235, cpSat = 64, cpVal = 95;
-    let isDraggingSv = false;
-
     function hsvToHex(h, s, v) {
         s /= 100; v /= 100;
         const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
@@ -41,50 +28,88 @@
         return { h, s, v };
     }
 
-    function updateColorPickerUI(updateInput = true) {
-        const hex = hsvToHex(cpHue, cpSat, cpVal);
-        cpSvArea.style.background = `hsl(${cpHue}, 100%, 50%)`;
-        cpSvThumb.style.left = `${cpSat}%`;
-        cpSvThumb.style.top = `${100 - cpVal}%`;
-        cpHueSlider.value = cpHue;
-        cpPreview.style.background = hex;
-        cpHexLabel.textContent = hex;
-        if (updateInput) cpHexInput.value = hex;
-        if (el.welcomeCardColorEl) el.welcomeCardColorEl.value = hex;
+    function initColorPicker(wrapperId, hiddenInput, onChange) {
+        const cpWrapper = document.getElementById(wrapperId);
+        if (!cpWrapper) return null;
 
-        if (window.App.updateDiscordPreview) window.App.updateDiscordPreview();
-    }
+        const cpTrigger = cpWrapper.querySelector('.color-trigger');
+        const cpPreview = cpWrapper.querySelector('.color-preview');
+        const cpHexLabel = cpWrapper.querySelector('.color-hex-label');
+        const cpSvArea = cpWrapper.querySelector('.cp-sv-area');
+        const cpSvThumb = cpWrapper.querySelector('.cp-sv-thumb');
+        const cpHueSlider = cpWrapper.querySelector('.cp-hue-slider');
+        const cpHexInput = cpWrapper.querySelector('.cp-hex-group input');
+        const cpPresets = cpWrapper.querySelectorAll('.cp-presets button');
 
-    function setColorFromHex(hex) {
-        if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
-        const hsv = hexToHsv(hex);
-        cpHue = hsv.h; cpSat = hsv.s; cpVal = hsv.v;
-        updateColorPickerUI(true);
-    }
+        let cpHue = 235, cpSat = 64, cpVal = 95;
+        let isDraggingSv = false;
+        let rafPending = false;
+        let lastDragEvent = null;
 
-    function pickSv(e) {
-        const rect = cpSvArea.getBoundingClientRect();
-        const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
-        const y = Math.max(0, Math.min(e.clientY - rect.top, rect.height));
-        cpSat = Math.round((x / rect.width) * 100);
-        cpVal = Math.round((1 - y / rect.height) * 100);
-        updateColorPickerUI(true);
-    }
+        function updateColorPickerUI(updateInput = true) {
+            const hex = hsvToHex(cpHue, cpSat, cpVal);
+            cpSvArea.style.background = `hsl(${cpHue}, 100%, 50%)`;
+            cpSvThumb.style.left = `${cpSat}%`;
+            cpSvThumb.style.top = `${100 - cpVal}%`;
+            cpHueSlider.value = cpHue;
+            cpPreview.style.background = hex;
+            cpHexLabel.textContent = hex;
+            if (updateInput) cpHexInput.value = hex;
+            if (hiddenInput) hiddenInput.value = hex;
+            if (onChange) onChange(hex);
+        }
 
-    if (cpWrapper) {
+        function setColorFromHex(hex) {
+            if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+            const hsv = hexToHsv(hex);
+            cpHue = hsv.h; cpSat = hsv.s; cpVal = hsv.v;
+            updateColorPickerUI(true);
+        }
+
+        function pickSv(e) {
+            const rect = cpSvArea.getBoundingClientRect();
+            const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+            const y = Math.max(0, Math.min(e.clientY - rect.top, rect.height));
+            cpSat = Math.round((x / rect.width) * 100);
+            cpVal = Math.round((1 - y / rect.height) * 100);
+            updateColorPickerUI(true);
+        }
+
         cpTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
+            document.querySelectorAll('.color-picker-wrapper.open').forEach(w => {
+                if (w !== cpWrapper) w.classList.remove('open');
+            });
             cpWrapper.classList.toggle('open');
         });
+
+        function stopDragging() {
+            if (!isDraggingSv) return;
+            isDraggingSv = false;
+            lastDragEvent = null;
+            window.removeEventListener('mousemove', onDragMove);
+            window.removeEventListener('mouseup', stopDragging);
+            window.removeEventListener('blur', stopDragging);
+        }
+
+        function onDragMove(e) {
+            if (!isDraggingSv) return;
+            lastDragEvent = e;
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+                rafPending = false;
+                if (lastDragEvent) pickSv(lastDragEvent);
+            });
+        }
 
         cpSvArea.addEventListener('mousedown', (e) => {
             isDraggingSv = true;
             pickSv(e);
+            window.addEventListener('mousemove', onDragMove, { passive: true });
+            window.addEventListener('mouseup', stopDragging);
+            window.addEventListener('blur', stopDragging);
         });
-        window.addEventListener('mousemove', (e) => {
-            if (isDraggingSv) pickSv(e);
-        });
-        window.addEventListener('mouseup', () => { isDraggingSv = false; });
 
         cpHueSlider.addEventListener('input', () => {
             cpHue = Number(cpHueSlider.value);
@@ -107,7 +132,20 @@
         document.addEventListener('click', (e) => {
             if (!cpWrapper.contains(e.target)) cpWrapper.classList.remove('open');
         });
+
+        if (hiddenInput && /^#[0-9A-Fa-f]{6}$/.test(hiddenInput.value.trim())) {
+            setColorFromHex(hiddenInput.value.trim());
+        } else {
+            updateColorPickerUI(true);
+        }
+
+        return { setColorFromHex };
     }
 
-    window.App.setColorFromHex = setColorFromHex;
+    const welcomePicker = initColorPicker('welcomeColorPicker', el.welcomeCardColorEl, () => {
+        if (window.App.updateDiscordPreview) window.App.updateDiscordPreview();
+    });
+
+    window.App.initColorPicker = initColorPicker;
+    window.App.setColorFromHex = welcomePicker ? welcomePicker.setColorFromHex : () => {};
 })();

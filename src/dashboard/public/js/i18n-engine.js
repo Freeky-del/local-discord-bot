@@ -1,6 +1,7 @@
 (function () {
     const el = window.App.el;
     const originalTextMap = new WeakMap();
+    let lastAppliedLang = 'it';
 
     function getTranslatableNodes() {
         const nodes = [];
@@ -61,6 +62,10 @@
     }
 
     async function applyLanguage(lang) {
+        if (lang === 'it' && lastAppliedLang === 'it') {
+            document.documentElement.lang = 'it';
+            return;
+        }
         const nodes = getTranslatableNodes();
 
         if (lang === 'it') {
@@ -68,6 +73,7 @@
                 node.nodeValue = originalTextMap.get(node);
             });
             document.documentElement.lang = 'it';
+            lastAppliedLang = 'it';
             return;
         }
 
@@ -101,6 +107,7 @@
         });
 
         document.documentElement.lang = lang;
+        lastAppliedLang = lang;
     }
 
     function syncLangDropdownUI(langCode) {

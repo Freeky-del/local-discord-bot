@@ -44,6 +44,11 @@
             if (el.autoRoleIgnoreBotsEl) el.autoRoleIgnoreBotsEl.checked = autoRole.ignoreBots !== false;
             state.selectedAutoRoleIds = Array.isArray(autoRole.roleIds) ? [...autoRole.roleIds] : [];
 
+            // Reaction Roles
+            const reactionRoles = config.reactionRoles || {};
+            if (el.reactionRolesEnabledEl) el.reactionRolesEnabledEl.checked = !!reactionRoles.enabled;
+            if (el.cardReactionRolesToggle) el.cardReactionRolesToggle.checked = !!reactionRoles.enabled;
+
             // Logs
             const logs = config.logs || {};
             const logMsg = logs.messages || {};
@@ -109,6 +114,9 @@
                 roleIds: state.selectedAutoRoleIds,
                 ignoreBots: el.autoRoleIgnoreBotsEl ? el.autoRoleIgnoreBotsEl.checked : true
             },
+            reactionRoles: {
+                enabled: el.reactionRolesEnabledEl ? el.reactionRolesEnabledEl.checked : false
+            },
             logs: {
                 messages: {
                     enabled: el.logMessagesEnabledEl ? el.logMessagesEnabledEl.checked : false,
@@ -161,6 +169,7 @@
     bindTogglePair(el.cardGoodbyeToggle, el.goodbyeEnabledEl);
     bindTogglePair(el.cardDmToggle, el.dmEnabledEl);
     bindTogglePair(el.cardAutoRoleToggle, el.autoRoleEnabledEl);
+    bindTogglePair(el.cardReactionRolesToggle, el.reactionRolesEnabledEl);
     bindTogglePair(el.cardLogMessagesToggle, el.logMessagesEnabledEl);
     bindTogglePair(el.cardLogMembersToggle, el.logMembersEnabledEl);
     bindTogglePair(el.cardLogModerationToggle, el.logModerationEnabledEl);

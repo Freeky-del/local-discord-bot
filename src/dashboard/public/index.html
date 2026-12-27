@@ -197,6 +197,7 @@
                     <button class="tab-btn" data-tab="goodbye">Evento Leave (Addio)</button>
                     <button class="tab-btn" data-tab="dm">Messaggi Privati (DM)</button>
                     <button class="tab-btn" data-tab="autorole">Auto-Role</button>
+                    <button class="tab-btn" data-tab="reaction-roles">Reaction Roles</button>
                 </div>
 
                 <!-- Tab Join -->
@@ -427,6 +428,172 @@
                         </div>
                     </div>
                 </div>
+                <!-- Tab Reaction Roles -->
+                <div id="tab-reaction-roles" class="tab-panel">
+                    <div class="settings-card">
+                        <div class="settings-row" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                            <div>
+                                <h3>Stato Modulo Reaction Roles</h3>
+                                <p>Abilita o disabilita l'assegnazione automatica dei ruoli tramite reazioni.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reactionRolesEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="rr-field-grid">
+                            <div class="field">
+                                <label>Canale di destinazione</label>
+                                <div class="channel-dropdown" id="rrChannelDropdown">
+                                    <button type="button" class="channel-current" id="rrChannelCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                        <i class="fa-solid fa-hashtag"></i>
+                                        <span id="rrChannelLabel">Seleziona un canale...</span>
+                                        <span class="lang-arrow">▾</span>
+                                    </button>
+                                    <ul class="channel-menu" id="rrChannelMenu" role="listbox"></ul>
+                                </div>
+                                <input type="hidden" id="rrChannelId" value="">
+                            </div>
+
+                            <div class="field">
+                                <label>Modalità di invio</label>
+                                <div class="rr-segmented" id="rrSendModeGroup">
+                                    <button type="button" class="log-pill active" data-mode="bot">
+                                        <i class="fa-solid fa-robot"></i> Bot
+                                    </button>
+                                    <button type="button" class="log-pill" data-mode="webhook">
+                                        <i class="fa-solid fa-link"></i> Webhook
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="rrWebhookBox" class="rr-webhook-box" style="display:none;">
+                            <div id="rrWebhookStatus" class="rr-webhook-status"></div>
+                            <div class="channel-dropdown" id="rrWebhookDropdown" style="display:none; margin-top:0.5rem;">
+                                <button type="button" class="channel-current" id="rrWebhookCurrent" aria-haspopup="listbox" aria-expanded="false">
+                                    <i class="fa-solid fa-link"></i>
+                                    <span id="rrWebhookLabel">Seleziona un webhook...</span>
+                                    <span class="lang-arrow">▾</span>
+                                </button>
+                                <ul class="channel-menu" id="rrWebhookMenu" role="listbox"></ul>
+                            </div>
+                            <input type="hidden" id="rrWebhookId" value="">
+                        </div>
+
+                        <div class="field" style="margin-top:0.85rem;">
+                            <label>Formato messaggio</label>
+                            <div class="log-filter-pills" id="rrFormatGroup">
+                                <button type="button" class="log-pill active" data-format="embed">Embed</button>
+                                <button type="button" class="log-pill" data-format="normal">Messaggio normale</button>
+                            </div>
+                        </div>
+
+                        <div id="rrEmbedFields" class="rr-field-grid">
+                            <div class="field">
+                                <label for="rrTitle">Titolo Embed</label>
+                                <input type="text" id="rrTitle" placeholder="Scegli i tuoi ruoli!">
+                            </div>
+                            <div class="field">
+                                <label>Colore Embed (HEX)</label>
+                                <div class="color-picker-wrapper" id="rrColorPicker">
+                                    <button type="button" class="color-trigger">
+                                        <span class="color-preview"></span>
+                                        <span class="color-hex-label">#5865F2</span>
+                                    </button>
+
+                                    <div class="color-popover">
+                                        <div class="cp-sv-area">
+                                            <div class="cp-sv-white"></div>
+                                            <div class="cp-sv-black"></div>
+                                            <div class="cp-sv-thumb"></div>
+                                        </div>
+
+                                        <input type="range" class="cp-hue-slider" min="0" max="360" value="235">
+
+                                        <div class="cp-bottom-row">
+                                            <div class="cp-hex-group">
+                                                <span>HEX</span>
+                                                <input type="text" maxlength="7" value="#5865F2">
+                                            </div>
+                                            <div class="cp-presets">
+                                                <button type="button" data-color="#5865F2" style="background:#5865F2"></button>
+                                                <button type="button" data-color="#57F287" style="background:#57F287"></button>
+                                                <button type="button" data-color="#FEE75C" style="background:#FEE75C"></button>
+                                                <button type="button" data-color="#EB459E" style="background:#EB459E"></button>
+                                                <button type="button" data-color="#ED4245" style="background:#ED4245"></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="rrColor" value="#5865F2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="rrContent">Testo / Descrizione</label>
+                            <textarea id="rrContent" rows="3" placeholder="Clicca una reazione qui sotto per ottenere o rimuovere il ruolo corrispondente."></textarea>
+                        </div>
+
+                        <div id="rrFooterField" class="field">
+                            <label for="rrFooter">Footer Embed (opzionale)</label>
+                            <input type="text" id="rrFooter" placeholder="Es. Puoi cambiare ruoli in qualsiasi momento">
+                        </div>
+
+                        <div class="field">
+                            <div class="settings-row" style="margin-bottom:0.5rem;">
+                                <label style="margin:0;">Coppie Emoji → Ruolo</label>
+                                <button type="button" id="rrAddRoleBtn" class="btn-secondary">
+                                    <i class="fa-solid fa-plus"></i> Aggiungi ruolo
+                                </button>
+                            </div>
+                            <div id="rrRolesList" class="rr-roles-list"></div>
+                        </div>
+
+                        <div class="settings-row" style="justify-content: flex-end; margin-top: 0.25rem;">
+                            <button type="button" id="rrSendBtn" class="btn-primary">
+                                <i class="fa-solid fa-paper-plane"></i> Invia pannello
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row" style="margin-bottom:0.4rem;">
+                            <div>
+                                <h3>Anteprima Discord (Live)</h3>
+                                <p>Ecco come apparirà il pannello in chat.</p>
+                            </div>
+                        </div>
+
+                        <div class="discord-preview" id="rrLivePreview">
+                            <div class="dp-avatar" id="rrPreviewAvatar">
+                                <i class="fa-brands fa-discord"></i>
+                            </div>
+                            <div class="dp-content">
+                                <div class="dp-header">
+                                    <span class="dp-bot-name" id="rrPreviewName" data-no-translate>LocalBot</span>
+                                    <span class="dp-app-badge"><i class="fa-solid fa-check"></i> APP</span>
+                                    <span class="dp-timestamp">Oggi alle 21:30</span>
+                                </div>
+                                <div id="rrPreviewBody"></div>
+                                <div class="rr-preview-reactions" id="rrPreviewReactions"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row" style="margin-bottom:0.5rem;">
+                            <div>
+                                <h3>Pannelli attivi in questo server</h3>
+                                <p>Gestisci o rimuovi i messaggi Reaction Role già inviati.</p>
+                            </div>
+                        </div>
+                        <div id="rrPanelsList" class="rr-panels-list">
+                            <div class="log-empty">Nessun pannello Reaction Role creato.</div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <!-- DETTAGLIO IMPOSTAZIONI: Log & Eventi -->
@@ -654,6 +821,7 @@
     <script src="js/server-data.js"></script>
     <script src="js/config.js"></script>
     <script src="js/log-viewer.js"></script>
+    <script src="js/reaction-roles.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

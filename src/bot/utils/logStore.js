@@ -4,22 +4,30 @@ const path = require('path');
 const LOGS_PATH = path.join(__dirname, '../../logs.json');
 const MAX_LOGS_PER_GUILD = 300;
 
+let cache = null;
+let writeQueue = Promise.resolve();
+
 function readAllLogs() {
-    if (!fs.existsSync(LOGS_PATH)) return {};
-    try {
-        return JSON.parse(fs.readFileSync(LOGS_PATH, 'utf-8'));
-    } catch {
-        return {};
+    if (cache) return cache;
+    if (!fs.existsSync(LOGS_PATH)) {
+        cache = {};
+        return cache;
     }
+    try {
+        cache = JSON.parse(fs.readFileSync(LOGS_PATH, 'utf-8'));
+    } catch {
+        cache = {};
+    }
+    return cache;
 }
 
 function writeAllLogs(data) {
-    try {
-        fs.writeFileSync(LOGS_PATH, JSON.stringify(data, null, 2), 'utf-8');
-        console.log('[LOG_STORE] Salvato in:', LOGS_PATH);
-    } catch (err) {
-        console.warn('[LOG_STORE] Impossibile salvare logs.json:', err.message);
-    }
+    const payload = JSON.stringify(data);
+    writeQueue = writeQueue
+        .then(() => fs.promises.writeFile(LOGS_PATH, payload, 'utf-8'))
+        .catch((err) => {
+            console.warn('[LOG_STORE] Impossibile salvare logs.json:', err.message);
+        });
 }
 
 function addLogEntry(guildId, type, embed) {

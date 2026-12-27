@@ -24,7 +24,6 @@
         const color = el.welcomeCardColorEl.value || '#5865F2';
         el.dpCardTitle.textContent = title;
         el.dpCard.style.borderColor = color;
-        el.dpCard.style.boxShadow = `0 8px 24px rgba(0,0,0,0.35), 0 0 18px ${color}33`;
         if (el.dpCardAvatar) el.dpCardAvatar.style.borderColor = color;
 
         if (el.dpBotName && el.tagEl.textContent && el.tagEl.textContent !== '-') {

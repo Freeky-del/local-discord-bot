@@ -2,6 +2,8 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const { getLogs, clearLogs } = require('../bot/utils/logStore');
+const { EmbedBuilder } = require('discord.js');
+const { getPanels, addPanel, removePanel } = require('../bot/utils/reactionRoleStore');
 
 const DEFAULT_GUILD_CONFIG = {
     welcome: {
@@ -27,6 +29,9 @@ const DEFAULT_GUILD_CONFIG = {
         enabled: false,
         roleIds: [],
         ignoreBots: true
+    },
+    reactionRoles: {
+        enabled: false
     },
     logs: {
         messages: { enabled: false, channelId: '' },
@@ -163,6 +168,7 @@ function startDashboard(client) {
                 goodbye: { ...DEFAULT_GUILD_CONFIG.goodbye, ...(guildConfig.goodbye || {}) },
                 dm: { ...DEFAULT_GUILD_CONFIG.dm, ...(guildConfig.dm || {}) },
                 autoRole: { ...DEFAULT_GUILD_CONFIG.autoRole, ...(guildConfig.autoRole || {}) },
+                reactionRoles: { ...DEFAULT_GUILD_CONFIG.reactionRoles, ...(guildConfig.reactionRoles || {}) },
                 logs: {
                     messages: { ...DEFAULT_GUILD_CONFIG.logs.messages, ...(guildConfig.logs?.messages || {}) },
                     members: { ...DEFAULT_GUILD_CONFIG.logs.members, ...(guildConfig.logs?.members || {}) },
@@ -180,12 +186,12 @@ function startDashboard(client) {
     // Salva la configurazione (globale per lingua, per-server per i moduli)
     app.post('/api/config', (req, res) => {
         try {
-            const { language, guildId, welcome, goodbye, dm, autoRole, logs } = req.body;
+            const { language, guildId, welcome, goodbye, dm, autoRole, logs, reactionRoles } = req.body;
             const data = readConfig(configPath);
 
             if (language) data.language = language;
             if (guildId) {
-                data.guilds[guildId] = { welcome, goodbye, dm, autoRole, logs };
+                data.guilds[guildId] = { welcome, goodbye, dm, autoRole, logs, reactionRoles };
             }
 
             fs.writeFileSync(configPath, JSON.stringify(data, null, 4), 'utf-8');
@@ -323,6 +329,178 @@ function startDashboard(client) {
 
         clearLogs(guildId);
         res.json({ ok: true });
+    });
+
+    // Webhook già presenti nel canale selezionato (auto-detection)
+    app.get('/api/guilds/:guildId/channels/:channelId/webhooks', async (req, res) => {
+        try {
+            const guild = client.guilds.cache.get(req.params.guildId);
+            if (!guild) return res.status(404).json({ error: 'Server non trovato' });
+
+            const channel = guild.channels.cache.get(req.params.channelId);
+            if (!channel || !channel.isTextBased()) {
+                return res.status(404).json({ error: 'Canale testuale non trovato' });
+            }
+
+            const webhooks = await channel.fetchWebhooks();
+            const list = webhooks.map(wh => ({
+                id: wh.id,
+                name: wh.name || 'Webhook',
+                avatar: wh.avatarURL() || null
+            }));
+
+            res.json({ webhooks: list });
+        } catch (err) {
+            res.status(403).json({
+                error: 'Impossibile leggere i webhook (serve il permesso Gestisci Webhook).',
+                webhooks: []
+            });
+        }
+    });
+
+    // Elenco pannelli Reaction Role salvati per il server
+    app.get('/api/reaction-roles', (req, res) => {
+        const guildId = String(req.query.guildId || '').trim();
+        if (!guildId) return res.json({ panels: [] });
+        res.json({ panels: getPanels(guildId) });
+    });
+
+    // Crea e invia un pannello Reaction Role (bot o webhook, normale o embed)
+    app.post('/api/reaction-roles', async (req, res) => {
+        try {
+            const {
+                guildId,
+                channelId,
+                sendMode = 'bot',       // 'bot' | 'webhook'
+                webhookId = '',
+                format = 'embed',       // 'embed' | 'normal'
+                title = '',
+                content = '',
+                color = '#5865F2',
+                footer = '',
+                roles = []              // [{ emoji, roleId, label }]
+            } = req.body;
+
+            if (!guildId || !channelId) {
+                return res.status(400).json({ error: 'Seleziona server e canale.' });
+            }
+
+            const validRoles = Array.isArray(roles)
+                ? roles.filter(r => r && String(r.emoji || '').trim() && String(r.roleId || '').trim())
+                    .map(r => ({
+                        emoji: String(r.emoji).trim(),
+                        roleId: String(r.roleId).trim(),
+                        label: String(r.label || '').trim()
+                    }))
+                : [];
+
+            if (validRoles.length === 0) {
+                return res.status(400).json({ error: 'Aggiungi almeno una coppia emoji + ruolo.' });
+            }
+
+            const guild = client.guilds.cache.get(guildId);
+            if (!guild) return res.status(404).json({ error: 'Server non trovato.' });
+
+            const channel = guild.channels.cache.get(channelId);
+            if (!channel || !channel.isTextBased()) {
+                return res.status(404).json({ error: 'Canale testuale non trovato.' });
+            }
+
+            let payload;
+            if (format === 'embed') {
+                const embed = new EmbedBuilder()
+                    .setColor(/^#[0-9a-fA-F]{6}$/.test(color) ? color : '#5865F2');
+
+                if (title.trim()) embed.setTitle(title.trim());
+                if (content.trim()) embed.setDescription(content.trim());
+                if (footer.trim()) embed.setFooter({ text: footer.trim() });
+
+                if (!title.trim() && !content.trim()) {
+                    return res.status(400).json({ error: 'Inserisci almeno un titolo o una descrizione per l\'embed.' });
+                }
+
+                payload = { embeds: [embed] };
+            } else {
+                if (!content.trim()) {
+                    return res.status(400).json({ error: 'Inserisci il testo del messaggio.' });
+                }
+                payload = { content: content.trim() };
+            }
+
+            let sentMessage;
+            let usedWebhookName = null;
+
+            if (sendMode === 'webhook') {
+                const webhooks = await channel.fetchWebhooks();
+                const targetWh = webhookId
+                    ? webhooks.get(webhookId)
+                    : webhooks.first();
+
+                if (!targetWh) {
+                    return res.status(400).json({ error: 'Nessun webhook trovato in questo canale.' });
+                }
+
+                usedWebhookName = targetWh.name || 'Webhook';
+                const whSent = await targetWh.send({ ...payload, wait: true });
+                sentMessage = await channel.messages.fetch(whSent.id);
+            } else {
+                sentMessage = await channel.send(payload);
+            }
+
+            for (const item of validRoles) {
+                try {
+                    await sentMessage.react(item.emoji);
+                } catch (err) {
+                    console.warn(`[REACTION_ROLE] Impossibile aggiungere reazione "${item.emoji}":`, err.message);
+                }
+            }
+
+            const panel = addPanel(guildId, {
+                messageId: sentMessage.id,
+                channelId: channel.id,
+                channelName: channel.name,
+                sendMode,
+                webhookName: usedWebhookName,
+                format,
+                title: title.trim(),
+                content: content.trim(),
+                color,
+                footer: footer.trim(),
+                roles: validRoles,
+                createdAt: new Date().toISOString()
+            });
+
+            res.json({ success: true, panel });
+        } catch (err) {
+            console.error('[REACTION_ROLE] Errore invio pannello:', err);
+            res.status(500).json({ error: err.message || 'Errore durante l\'invio del pannello.' });
+        }
+    });
+
+    // Rimuove un pannello Reaction Role (opzionalmente cancella anche il messaggio)
+    app.delete('/api/reaction-roles/:messageId', async (req, res) => {
+        const guildId = String(req.query.guildId || '').trim();
+        const deleteMsg = req.query.deleteMessage === 'true';
+        const { messageId } = req.params;
+
+        if (!guildId || !messageId) {
+            return res.status(400).json({ error: 'guildId o messageId mancante.' });
+        }
+
+        const existing = getPanels(guildId).find(p => p.messageId === messageId);
+        if (deleteMsg && existing) {
+            try {
+                const guild = client.guilds.cache.get(guildId);
+                const channel = guild?.channels.cache.get(existing.channelId);
+                const msg = await channel?.messages.fetch(messageId);
+                if (msg) await msg.delete();
+            } catch (err) {
+                console.warn('[REACTION_ROLE] Messaggio già eliminato o non accessibile:', err.message);
+            }
+        }
+
+        removePanel(guildId, messageId);
+        res.json({ success: true });
     });
 
     app.listen(port, '127.0.0.1', () => {

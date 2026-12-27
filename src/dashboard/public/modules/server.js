@@ -27,5 +27,12 @@ window.DASHBOARD_MODULES['cat-server'] = [
         toggleId: 'cardAutoRoleToggle',
         targetView: 'settings-welcome',
         targetTab: 'autorole'
+    },
+    {
+        title: 'Reaction Roles',
+        description: 'Crea pannelli con reazioni via bot o webhook (auto-rilevato) con anteprima live.',
+        toggleId: 'cardReactionRolesToggle',
+        targetView: 'settings-welcome',
+        targetTab: 'reaction-roles'
     }
 ];

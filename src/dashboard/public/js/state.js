@@ -40,6 +40,7 @@ window.App.el = {
     cardGoodbyeToggle: document.getElementById('cardGoodbyeToggle'),
     cardDmToggle: document.getElementById('cardDmToggle'),
     cardAutoRoleToggle: document.getElementById('cardAutoRoleToggle'),
+    cardReactionRolesToggle: document.getElementById('cardReactionRolesToggle'),
 
     // Welcome
     welcomeEnabledEl: document.getElementById('welcomeEnabled'),
@@ -63,6 +64,9 @@ window.App.el = {
     autoRoleEnabledEl: document.getElementById('autoRoleEnabled'),
     autoRoleIgnoreBotsEl: document.getElementById('autoRoleIgnoreBots'),
     autoRoleListEl: document.getElementById('autoRoleList'),
+
+    // Reaction Roles
+    reactionRolesEnabledEl: document.getElementById('reactionRolesEnabled'),
 
     // Dropdown canali Welcome / Goodbye
     welcomeChannelDropdown: document.getElementById('welcomeChannelDropdown'),
